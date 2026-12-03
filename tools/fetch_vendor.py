@@ -35,10 +35,11 @@ class Source:
 SOURCES = (
     Source(
         name="backgammon-ai-engine",
-        # Upstream moved to `puretd` and rewrote the history of the old
-        # repository; the pinned commit only exists at the new address.
-        url="https://github.com/alexstrehl/puretd.git",
-        commit="7184e2f",
+        # Upstream rewrote its history twice; this branch of our own repository
+        # is the only remaining copy. The sources the build compiles are
+        # versioned in `third_party/`, this clone only serves the Python tools.
+        url="https://github.com/kevung/gammonNet.git",
+        commit="b2750df",
         licence="MIT",
     ),
 )

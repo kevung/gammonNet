@@ -6,8 +6,8 @@
 # start regardless — the check that the image's own bytes were not altered
 # after the build, not merely a build-time convenience.
 #
-# Build stage needs a C compiler and git (to fetch the vendored rules/network
-# reader at their pinned commit, per `tools/fetch_vendor.py`). None of that
+# Build stage needs a C compiler; the upstream rules engine and network reader
+# are versioned in `third_party/`, so the build clones nothing. None of that
 # — nor PyTorch, which this image never installs — is needed at run time: the
 # server loads a pre-exported, pre-quantised `.bin16`, never trains or
 # exports one itself.
@@ -15,19 +15,19 @@
 FROM debian:bookworm-slim AS build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        gcc libc6-dev make git ca-certificates python3 \
+        gcc libc6-dev make ca-certificates python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
 
-# Only what the native build and the two fetch scripts need — not the whole
+# Only what the native build and the weights fetch need — not the whole
 # repository (training tools, docs/recherche/, the WebAssembly toolchain).
 COPY Makefile ./
 COPY src/ src/
-COPY tools/fetch_vendor.py tools/fetch_release.py tools/
+COPY third_party/ third_party/
+COPY tools/fetch_release.py tools/
 COPY models/release_pin.json models/README.md models/prune_32.bin models/
 
-RUN python3 tools/fetch_vendor.py
 RUN make build
 RUN python3 tools/fetch_release.py
 
@@ -43,6 +43,7 @@ COPY python/ python/
 COPY tools/serve.py tools/
 COPY docs/mesures/t34-efficacite.json docs/mesures/t34-efficacite.json
 COPY LICENSE THIRD-PARTY.md ./
+COPY third_party/backgammon-ai-engine/LICENSE third_party/backgammon-ai-engine/LICENSE
 
 EXPOSE 8080
 

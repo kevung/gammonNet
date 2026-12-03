@@ -11,7 +11,7 @@ effectivement utilisé**. Tenu à jour à chaque ajout de dépendance.
 
 | Brique | Auteur | Licence | Ce qui est utilisé | Source |
 |---|---|---|---|---|
-| `backgammon-ai-engine` | Alex Strehl | MIT (« Copyright (c) 2026 Alex Strehl », relu à `c373141`) | **Les poids** `cubeless_prob5_768_768_256_256_256` (`best_models/experimental/`, commit `c373141`, md5 `9ecbc3ee`), publiés sous le nom `strehl-prob5-768-768-256-256-256`, et `cubeless_prob5_512_512_256_256` (commit `c373141`, md5 `84b2293e`), publiés à côté sous le nom `strehl-prob5-512-512-256-256` — la paternité reste à l'auteur (`BRIEF.md` §8) ; **le moteur de règles** `c_engine/bg_engine.c` et **le moteur d'inférence** `c_inference/nn_eval.c`, compilés dans l'artefact, à l'épingle `7184e2f`. Le fichier `third_party_opponents/gnubg/gnubg_bench/benchpool.patch` de l'amont est sous GPL-3.0-or-later : il n'entre dans rien | [dépôt](https://github.com/alexstrehl/backgammon-ai-engine), sources au commit `7184e2f`, poids au commit `c373141` |
+| `backgammon-ai-engine` | Alex Strehl | MIT (« Copyright (c) 2026 Alex Strehl », relu à `c373141`) | **Les poids** `cubeless_prob5_768_768_256_256_256` (`best_models/experimental/`, commit `c373141`, md5 `9ecbc3ee`), publiés sous le nom `strehl-prob5-768-768-256-256-256`, et `cubeless_prob5_512_512_256_256` (commit `c373141`, md5 `84b2293e`), publiés à côté sous le nom `strehl-prob5-512-512-256-256` — la paternité reste à l'auteur (`BRIEF.md` §8) ; **le moteur de règles** `c_engine/bg_engine.c` et **le moteur d'inférence** `c_inference/nn_eval.c`, compilés dans l'artefact, **versionnés tels quels dans `third_party/backgammon-ai-engine/`** avec la `LICENSE` MIT de l'amont (copie de `b2750df`, voir `PROVENANCE.md` ; l'ancienne épingle `7184e2f` n'est plus servie par l'amont). Le fichier `third_party_opponents/gnubg/gnubg_bench/benchpool.patch` de l'amont est sous GPL-3.0-or-later : il n'entre dans rien | [dépôt](https://github.com/alexstrehl/backgammon-ai-engine), sources dans `third_party/` (copie de `b2750df`), poids au commit `c373141` |
 | Table d'équité de match Kazaross-XG2 | Neil Kazaross | œuvre de N. Kazaross, avec attribution | La table, compilée dans l'artefact (`src/gn_met_table.h`) et exportée dans `data/met_kazaross_xg2.json` (#24) | `Kazaross-XG2.xml` (GNU Backgammon, rendu faisant autorité) |
 | `strehl-prune-32` | poids produits par ce dépôt, **distillés de** `strehl-prob5-...` (Strehl, MIT) | MIT | Le réseau d'élagage, qui trie les coups candidats | `tools/train_prune.py`, provenance dans `models/prune_32.provenance.json` |
 
@@ -21,13 +21,16 @@ effectivement utilisé**. Tenu à jour à chaque ajout de dépendance.
 
 ## Présent dans l'arbre de travail (`vendor/`, non distribué en l'état)
 
+> Le build ne lit plus `vendor/` : il compile `third_party/backgammon-ai-engine/`. `vendor/`
+> ne sert plus qu'aux outils Python de mesure.
+
 `vendor/` est gitignoré. Ce qui est **versionné** est le commit épinglé dans
 `tools/fetch_vendor.py`, afin qu'une mesure puisse toujours être rattachée à l'arbre amont
 exact qui l'a produite.
 
 | Brique | Auteur | Licence | Commit épinglé | Ce qui en est utilisé |
 |---|---|---|---|---|
-| [`backgammon-ai-engine`](https://github.com/alexstrehl/backgammon-ai-engine) | Alexander Strehl | MIT — vérifiée par lecture du fichier `LICENSE` (« Copyright (c) 2026 alexstrehl » à `7184e2f`, « Copyright (c) 2026 Alex Strehl » à `c373141`, avec l'exception GPL-3.0-or-later de `benchpool.patch`, qui n'est ni utilisé ni copié), pas par confiance dans le nom du dépôt | `7184e2f` (sources), `c373141` (poids) | **`c_engine/bg_engine.c`, compilé dans `build/libgammonnet.so`** — le moteur de règles, derrière notre `src/gn_rules.h`. Également : les poids `cubeless_prob5_768_768_256_256_256.pt` et `cubeless_prob5_512_512_256_256.pt` (commit `c373141`) comme référence de mesure. À terme dans l'artefact distribué : les poids, et le moteur d'inférence C (`c_inference/nn_eval.c`) |
+| [`backgammon-ai-engine`](https://github.com/alexstrehl/backgammon-ai-engine) | Alexander Strehl | MIT — vérifiée par lecture du fichier `LICENSE` (« Copyright (c) 2026 alexstrehl » à `7184e2f`, « Copyright (c) 2026 Alex Strehl » à `c373141`, avec l'exception GPL-3.0-or-later de `benchpool.patch`, qui n'est ni utilisé ni copié), pas par confiance dans le nom du dépôt | `b2750df` (sources, branche `amont/backgammon-ai-engine-b2750df` de ce dépôt), `c373141` (poids) | **`c_engine/bg_engine.c`, compilé dans `build/libgammonnet.so`** — le moteur de règles, derrière notre `src/gn_rules.h`. Également : les poids `cubeless_prob5_768_768_256_256_256.pt` et `cubeless_prob5_512_512_256_256.pt` (commit `c373141`) comme référence de mesure. À terme dans l'artefact distribué : les poids, et le moteur d'inférence C (`c_inference/nn_eval.c`) |
 
 > **`bg_engine.c` est déjà lié dans notre bibliothèque native.** Dès que celle-ci sera
 > distribuée — et un module WebAssembly servi à un navigateur **est** une distribution — la
