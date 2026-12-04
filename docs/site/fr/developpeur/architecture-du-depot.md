@@ -26,7 +26,7 @@ identifiants de position.
 | `wasm/` | le portage navigateur : module C, API JavaScript, pool de workers, pages de mesure |
 | `docs/mesures/` | **une fiche par mesure** — protocole, volume, intervalle, commande |
 | `docs/etudes/` | les idées instruites mais non implémentées, et le registre des lectures |
-| `vendor/` | les sources tierces, à un commit épinglé. Gitignoré |
+| `third_party/` | les fichiers amont utilisés (sources et poids de `puretd`), copiés tels quels et vérifiés par `third_party/puretd.json` |
 
 ## Les deux cibles
 

@@ -5,9 +5,9 @@ Toute affirmation chiffrée de ce volet a une commande. Les voici, avec leur co�
 ## Préparer
 
 ```sh
-make setup     # environnement Python, sources vendorées au commit épinglé
+make setup     # environnement Python, vérification de third_party/
 make build     # la bibliothèque native
-make model     # les poids, exportés depuis la source vendorée
+make model     # les poids, exportés depuis third_party/
 ```
 
 Les poids **ne sont pas dans le dépôt** : ils viennent du travail d'Alexander Strehl, à un commit

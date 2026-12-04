@@ -6,6 +6,9 @@
 # CLAUDE.md), donc la même paire de règles.
 vendor
 vendor/
+# Ce que compile third_party/puretd sur place (bg_fast.py cherche la bibliothèque
+# à côté de lui) : produit, jamais versionné. Les sources, elles, le sont.
+third_party/puretd/c_engine/libbg_engine.so
 build
 build/
 models/*.pt

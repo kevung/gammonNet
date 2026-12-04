@@ -25,7 +25,7 @@ No notion of user, account, session or persistence enters here. That is why matc
 | `wasm/` | the browser port: C module, JavaScript API, worker pool, measurement pages |
 | `docs/mesures/` | **one record per measurement** — protocol, volume, interval, command |
 | `docs/etudes/` | ideas investigated but not implemented, and the reading register |
-| `vendor/` | third-party sources at a pinned commit. Gitignored |
+| `third_party/` | the upstream files used (`puretd` sources and weights), copied verbatim and checked by `third_party/puretd.json` |
 
 ## Two targets, one code
 

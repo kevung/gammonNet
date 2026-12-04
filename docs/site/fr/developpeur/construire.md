@@ -3,7 +3,7 @@
 ## Le natif
 
 ```sh
-make setup     # venv, sources vendorées au commit épinglé
+make setup     # venv, vérification de third_party/, moteur de règles
 make build     # build/libgammonnet.so
 make test      # ~1 500 tests
 ```

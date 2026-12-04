@@ -36,8 +36,8 @@ TORCH_INDEX := $(if $(filter-out 0,$(TORCH_CPU)),--index-url https://download.py
 # ses sources — autant ne pas l'imposer à une machine qui ne s'en servira pas.
 ORACLE ?= 1
 
-VENDOR := vendor
-REFERENCE := $(VENDOR)/puretd
+# Les fichiers amont utilisés, versionnés tels quels (tools/third_party.py).
+REFERENCE := third_party/puretd
 
 .PHONY: all setup venv vendor build model corpus test bench wasm-api bench-infer bench-encoding bench-decision bench-batch bench-cube bench-sparsity bench-width bench-width-wasm bench-width-wasm-fp tie-census test-tile artifact env clean help
 
@@ -57,8 +57,10 @@ venv:
 	$(PIP) install numpy pytest
 	@test "$(ORACLE)" = "0" && echo "oracle GNU Backgammon : ignoré (ORACLE=0)" || $(PIP) install gnubg-nn
 
+# Vérifie third_party/ contre son manifeste, et compile le moteur de règles
+# que le côté Python charge. Le nom est resté : les sources ne se téléchargent plus.
 vendor:
-	$(PYTHON) tools/fetch_vendor.py
+	$(PYTHON) tools/third_party.py
 
 env:
 	$(PYTHON) tools/env_report.py
@@ -75,8 +77,8 @@ CFLAGS ?= -O2 -std=c11 -Wall -Wextra -fPIC
 # compilation et chaque édition de liens natives portent -pthread.
 CFLAGS += -pthread
 # Les sources vendorées ne sont pas les nôtres à corriger : on les compile sans
-# -Wextra plutôt que de les modifier, ce qui compliquerait chaque mise à jour du
-# commit épinglé.
+# -Wextra plutôt que de les modifier : third_party/ est une copie conforme, que
+# son manifeste vérifie octet par octet.
 VENDOR_CFLAGS ?= -O2 -std=c11 -Wall -fPIC
 
 # Passe avant native en réassociation sûre — OPT-IN, `make build NATIVE_FP=1`.

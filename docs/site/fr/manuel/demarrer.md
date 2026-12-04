@@ -130,7 +130,7 @@ faire (GNU Backgammon exporte des Position ID), et passez les positions une par 
 La bibliothèque C se construit avec un compilateur et rien d'autre :
 
 ```sh
-make setup    # environnement, sources vendorées
+make setup    # environnement, vérification de third_party/
 make build    # build/libgammonnet.so
 ```
 

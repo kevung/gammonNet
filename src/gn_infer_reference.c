@@ -6,8 +6,8 @@
  * which is what T22 will decide, on measurements rather than on taste -- means
  * rewriting this `.c` and nothing else.
  *
- * The backend is `vendor/puretd/c_inference/nn_eval.c`
- * (Alexander Strehl, MIT, commit pinned by `tools/fetch_vendor.py`).
+ * The backend is `third_party/puretd/c_inference/nn_eval.c`
+ * (Alexander Strehl, MIT, committed verbatim, see `third_party/puretd.json`).
  *
  * SPDX-License-Identifier: MIT
  */

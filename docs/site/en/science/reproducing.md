@@ -3,9 +3,9 @@
 ## Prepare
 
 ```sh
-make setup     # Python environment, vendored sources at the pinned commit
+make setup     # Python environment, third_party/ checked
 make build     # the native library
-make model     # weights, exported from the vendored source
+make model     # weights, exported from third_party/
 ```
 
 Weights are **not in the repository**: they come from Alexander Strehl's work at a pinned commit.

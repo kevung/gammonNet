@@ -176,16 +176,16 @@ make build NATIVE_FP=1
 make test                 # ~15 min, plus de 1 350 tests
 ```
 
-Un worktree neuf n'a ni `vendor/` ni `models/` — les deux sont ignorés. Les
+Un worktree neuf a les sources et les poids amont (`third_party/`, versionnés),
+mais pas `models/`, qui est ignoré. `make vendor model` le reconstruit ; ou le
 lier **en absolu**, jamais en relatif :
 
 ```bash
-ln -s /chemin/vers/gammonNet/vendor vendor
 ln -s /chemin/vers/gammonNet/models/cubeless_prob5_768_768_256_256_256.bin models/
 ```
 
 > Le `.gitignore` porte la cicatrice de l'erreur inverse : un lien relatif
-> `vendor`, valide sur la machine qui l'avait créé, pointait sur lui-même sur
+> `vendor` (l'ancien emplacement des sources amont), valide sur la machine qui l'avait créé, pointait sur lui-même sur
 > l'autre et y a écrasé le vrai répertoire.
 
 ## Documentation publiée — *prévu, pas fait*

@@ -80,12 +80,12 @@ def test_a_width_that_is_not_a_whole_number_of_vectors_fails_the_build():
     done = subprocess.run(
         ["gcc", "-std=c11", "-O3", "-march=native", "-ffp-contract=off",
          "-DGN_EVAL_BATCH=12", "-DGN_KERNEL_INTRINSICS",
-         "-Isrc", "-Ivendor/puretd/c_engine",
-         "-Ivendor/puretd/c_inference",
+         "-Isrc", "-Ithird_party/puretd/c_engine",
+         "-Ithird_party/puretd/c_inference",
          "-c", "src/gn_infer_reference.c", "-o", "/dev/null"],
         cwd=ROOT, capture_output=True, text=True,
     )
-    if "vendor" in done.stderr and "No such file" in done.stderr:
+    if "third_party" in done.stderr and "No such file" in done.stderr:
         pytest.skip("sources vendorées absentes")
     assert done.returncode != 0, "une largeur de 12 a compilé — l'assertion de T90 est morte"
     assert "whole number" in done.stderr or "tiles" in done.stderr, done.stderr[-800:]

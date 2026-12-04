@@ -17,14 +17,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-REFERENCE = ROOT / "vendor" / "puretd"
+REFERENCE = ROOT / "third_party" / "puretd"
 # #34 -- the network of record is not in the pinned tree: `tools/export_model.py`
 # reads it out of the upstream weights commit (md5-checked) into build/weights/.
 MODEL = ROOT / "build" / "weights" / "cubeless_prob5_768_768_256_256_256.pt"
 
 pytestmark = pytest.mark.skipif(
     not REFERENCE.is_dir(),
-    reason="vendor/puretd absent — lancer `make vendor`",
+    reason="third_party/puretd absent — lancer `make vendor`",
 )
 
 
@@ -38,34 +38,26 @@ def reference_on_path():
         sys.path.remove(str(path))
 
 
-def test_vendor_checkout_is_at_the_pinned_commit():
-    """The checkout must be the commit `tools/fetch_vendor.py` pins, not an older clone.
+def test_third_party_matches_its_manifest():
+    """Every upstream file used is committed verbatim, byte for byte.
 
-    `make build` compiles `c_engine/bg_engine.c` from whatever is checked out. A
-    clone left at the previous pin builds without complaint and ships a rules engine
-    whose provenance is not the one `THIRD-PARTY.md` declares -- it went unnoticed
-    for weeks after the pin moved, caught only because a model file had vanished.
+    `make build` compiles `c_engine/bg_engine.c` and `c_inference/nn_eval.c` from
+    `third_party/puretd/`, and the exporter reads the weights from
+    `third_party/puretd-weights/`. A changed byte, or a file nobody recorded, would
+    give an engine or a network whose provenance is not the one `THIRD-PARTY.md`
+    declares. The upstream repository rewrote its history on 2026-12-02: these
+    copies are the reference now, and the manifest is what keeps them honest.
     """
-    import subprocess
-
     sys.path.insert(0, str(ROOT / "tools"))
     try:
-        from fetch_vendor import SOURCES
+        import third_party
     finally:
         sys.path.remove(str(ROOT / "tools"))
-    pinned = next(s.commit for s in SOURCES if s.name == REFERENCE.name)
-    head = subprocess.run(
-        ["git", "-C", str(REFERENCE), "rev-parse", "HEAD"],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    assert head.startswith(pinned), (
-        f"vendor/{REFERENCE.name} est à {head[:7]}, l'épingle est {pinned} "
-        "— relancer `make vendor` puis `make build`"
-    )
+    assert third_party.verify() == []
 
 
 def test_rules_engine_is_compiled():
-    """`make vendor` must have produced the shared library, not just cloned the source."""
+    """`make vendor` must have produced the shared library, not just verified the source."""
     assert (REFERENCE / "c_engine" / "libbg_engine.so").is_file(), (
         "libbg_engine.so absent — la génération de parties tomberait sur le chemin "
         "Python pur, ~20x plus lent"
@@ -98,7 +90,7 @@ def test_rules_engine_loads_and_agrees_with_the_python_path(reference_on_path):
 
 
 def test_reference_model_is_present():
-    assert MODEL.is_file(), f"{MODEL} absent — lancer `make vendor` puis `make model`"
+    assert MODEL.is_file(), f"{MODEL} absent — lancer `make model`"
 
 
 def test_reference_model_produces_five_probabilities(reference_on_path):

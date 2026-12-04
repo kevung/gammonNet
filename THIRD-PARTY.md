@@ -19,11 +19,15 @@ effectivement utilisé**. Tenu à jour à chaque ajout de dépendance.
 > dans le répertoire publié, et `wasm/notice.js` la place en tête du module WebAssembly. Les
 > deux portent le texte MIT complet d'Alexander Strehl et l'attribution à Neil Kazaross.
 
-## Présent dans l'arbre de travail (`vendor/`, non distribué en l'état)
+## Présent dans le dépôt (`third_party/`, non distribué en l'état)
 
-`vendor/` est gitignoré. Ce qui est **versionné** est le commit épinglé dans
-`tools/fetch_vendor.py`, afin qu'une mesure puisse toujours être rattachée à l'arbre amont
-exact qui l'a produite.
+Les fichiers amont effectivement utilisés sont **versionnés tels quels** sous `third_party/` :
+`third_party/puretd/` reprend le sous-ensemble utilisé de l'arbre de `7184e2f` (même
+arborescence, `LICENSE` compris), `third_party/puretd-weights/<commit>/` les poids des commits
+postérieurs. `third_party/puretd.json` donne pour chaque fichier son commit amont complet, son
+chemin amont et son SHA-256 ; `tools/third_party.py` (lancé par `make vendor`) et
+`tests/test_third_party.py` refusent tout octet changé et tout fichier non inscrit. Ce sont des
+copies conformes : on ne les corrige pas, on les remplace par un nouvel instantané.
 
 | Brique | Auteur | Licence | Commit épinglé | Ce qui en est utilisé |
 |---|---|---|---|---|
@@ -32,18 +36,16 @@ exact qui l'a produite.
 > **L'amont a réécrit son historique le 2026-12-02.** Le dépôt `puretd` a été recréé (28
 > commits, nouveaux identifiants) : `7184e2f` (sources), `c373141` (poids publiés) et `ea604e7`
 > (candidat de #39) n'y existent plus, et les poids `c373141` (md5 `9ecbc3ee`, `84b2293e`) n'y
-> sont plus du tout. La licence reste MIT (relue au nouveau `8761df7` le 2026-12-04). Ces
-> commits sont conservés dans un **bundle git archivé avant la réécriture**,
-> `puretd-pins-2026-12-04.bundle` (SHA-256 `61ed6529…2779`, 122 Mo), que
-> `tools/fetch_vendor.py` lit par `--bundle` ou `GAMMONNET_PURETD_BUNDLE` quand un clone neuf
-> ne trouve pas l'épingle. Les épingles y sont écrites en identifiants complets : git vérifie
-> chaque objet contre son identifiant, l'arbre obtenu est donc exactement l'arbre épinglé, quel
-> que soit le fichier d'où il vient.
+> sont plus du tout. La licence reste MIT (relue au nouveau `8761df7` le 2026-12-04). C'est ce
+> qui a fait passer gammonNet d'un clone épinglé à des copies versionnées : le dépôt se
+> reconstruit désormais sans l'amont. L'instantané a été tiré du dernier clone d'avant la
+> réécriture, et chaque fichier comparé octet par octet à son blob amont
+> (`tools/third_party.py --snapshot`).
 >
-> **Ce bundle n'est pas publié, et ne doit pas l'être.** Il porte l'historique complet, y
-> compris ce que l'auteur a retiré « to avoid potential license conflicts » (son implémentation
-> de Janowski, ses tables de bearoff) : le republier irait contre ce retrait. Il se transmet de
-> machine à machine, hors de ce dépôt.
+> Seuls les fichiers utilisés sont copiés. L'historique amont complet, qui contient aussi ce que
+> l'auteur a retiré « to avoid potential license conflicts » (son implémentation de Janowski,
+> ses tables de bearoff), **n'entre pas dans ce dépôt** ; un bundle git en a été archivé hors
+> dépôt, à titre de trace, et ne se publie pas.
 
 > **`bg_engine.c` est déjà lié dans notre bibliothèque native.** Dès que celle-ci sera
 > distribuée — et un module WebAssembly servi à un navigateur **est** une distribution — la
