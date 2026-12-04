@@ -1415,6 +1415,17 @@ la littérature publiée seule (Janowski, dérivation depuis la table d'équité
 - Les efficacités restent **mesurées sur nos données** (règle T34), jamais reprises d'un autre
   moteur.
 
+**Révisée le 2026-12-05 (issue #42) : les étapes (2) et (3) ne s'engagent pas.** Une table
+exacte de videau **au score** existe désormais en fin de course (bearoffs ≤ 6 pions,
+`python/gammonnet/race_cube_exact.py`, contrôlée contre la table bilatérale en money). Elle
+mesure le `x` implicite du modèle entre 0,2 et 0,4 sur ce domaine, contre 0,69, en money
+comme au score ; il dérive avec les pips ; l'accord contesté au score tombe à 76–98 %
+([`docs/mesures/2026-12-05-i42-course-exacte.md`](docs/mesures/2026-12-05-i42-course-exacte.md)).
+Décision du propriétaire du projet : **remplacer le modèle de videau plutôt qu'en régler le
+coefficient**. La suite passe par une tête distillée de cette table au score (T80 étendu),
+la mesure telle quelle du videau cubeful de PureTD en money, puis T81–T82. Le `x` de T34 reste
+en service, inchangé, tant qu'une tête n'a pas été mesurée meilleure.
+
 ## T76 — La moitié XG de l'objectif, par voie indirecte
 
 > **La ligne P7.** T35 a rendu « équivalent à gnubg » ; « et à eXtreme Gammon » n'a jamais été
