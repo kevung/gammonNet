@@ -25,19 +25,23 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REFERENCE = ROOT / "vendor" / "puretd"
+REFERENCE = ROOT / "third_party" / "puretd"
+#: Weights of upstream commits later than the source pin, one directory per
+#: commit, committed verbatim (`tools/third_party.py`, `third_party/puretd.json`).
+WEIGHTS = ROOT / "third_party" / "puretd-weights"
+MANIFEST = ROOT / "third_party" / "puretd.json"
 
 # The only model this project retains. `BRIEF.md` §3.1: the cubeful variants
 # emit an aggregated money equity, which match play cannot use.
 DEFAULT_MODEL = "experimental/cubeless_prob5_768_768_256_256_256.pt"
 DEFAULT_OUT = ROOT / "models" / "cubeless_prob5_768_768_256_256_256.bin"
 #: The weights live in an upstream commit LATER than the source pin
-#: (`tools/fetch_vendor.py`). `c373141` refreshes both networks under the SAME
+#: (`third_party/puretd.json`). `c373141` refreshes both networks under the SAME
 #: file names, and the pinned tree holds a file of the 512's name with its
 #: PREVIOUS weights: a listed model is always read out of WEIGHTS_COMMIT, never
 #: from the working tree. Moving the pin would change the exporter's own format
 #: (`BGNV`, format 2) and every `.bin` byte with it -- a separate change. The
-#: weights are read with `git show`, md5-checked against the upstream table, and
+#: weights are read from `third_party/puretd-weights/<commit>/`, md5-checked against the upstream table, and
 #: exported by the PINNED `export_weights.py`.
 WEIGHTS_COMMIT = "c373141"
 #: Every upstream weights commit the exporter may read, with the md5 of each
@@ -66,14 +70,8 @@ def sha256(path: Path) -> str:
 
 
 def pinned_commit() -> str:
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(REFERENCE), "rev-parse", "--short", "HEAD"],
-            capture_output=True, text=True, check=True,
-        )
-        return out.stdout.strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return "unknown"
+    """The upstream commit `third_party/puretd/` was copied from, short form."""
+    return json.loads(MANIFEST.read_text())["source_commit"][:7]
 
 
 def main() -> int:
@@ -97,23 +95,19 @@ def main() -> int:
             # The path the parity test reads by default (`tests/test_infer.py`).
             staged = ROOT / "build" / "weights" / Path(args.model).name
         staged.parent.mkdir(parents=True, exist_ok=True)
-        blob = subprocess.run(
-            ["git", "-C", str(REFERENCE), "show", f"{weights_commit}:best_models/{args.model}"],
-            capture_output=True, check=False,
-        )
-        if blob.returncode != 0:
-            print(f"modèle introuvable dans {weights_commit} : {args.model}", file=sys.stderr)
-            print("lancer d'abord `make vendor` (le clone porte l'historique)", file=sys.stderr)
+        committed = WEIGHTS / weights_commit / "best_models" / args.model
+        if not committed.is_file():
+            print(f"modèle introuvable : {committed}", file=sys.stderr)
             return 1
-        md5 = hashlib.md5(blob.stdout).hexdigest()
+        blob = committed.read_bytes()
+        md5 = hashlib.md5(blob).hexdigest()
         if not md5.startswith(expected_md5[args.model]):
             print(f"md5 {md5[:8]} au lieu de {expected_md5[args.model]} : refus", file=sys.stderr)
             return 1
-        staged.write_bytes(blob.stdout)
+        staged.write_bytes(blob)
         source = staged
     if not source.is_file():
         print(f"modèle introuvable : {source}", file=sys.stderr)
-        print("lancer d'abord `make vendor`", file=sys.stderr)
         return 1
 
     args.out.parent.mkdir(parents=True, exist_ok=True)

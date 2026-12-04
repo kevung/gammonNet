@@ -2,7 +2,7 @@
  * gn_rules_reference.c -- gn_rules.h implemented on the reference rules engine.
  *
  * The backend is alexstrehl/puretd's `c_engine/bg_engine.c`
- * (MIT, pinned in tools/fetch_vendor.py, recorded in THIRD-PARTY.md). It is
+ * (MIT, committed verbatim under third_party/, see third_party/puretd.json, recorded in THIRD-PARTY.md). It is
  * reused rather than rewritten because it is already in agreement with the
  * 196-feature encoding the network expects; writing a second rules engine would
  * add a way to disagree with the network and buy nothing.

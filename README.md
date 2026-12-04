@@ -206,7 +206,7 @@ make test
 ```
 
 Python ≥ 3.10 and a C compiler; Emscripten for the browser target. `models/*.bin` is not in the
-repository: the weights are rebuilt from Strehl's vendored sources at a pinned commit, which also
+repository: the weights are rebuilt from Strehl's sources and weights, committed verbatim under `third_party/`, which also
 verifies on every release that the export chain still works.
 
 ## HTTP server (`serve`)

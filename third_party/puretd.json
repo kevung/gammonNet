@@ -1,0 +1,90 @@
+{
+  "name": "puretd",
+  "author": "Alexander Strehl",
+  "licence": "MIT",
+  "url": "https://github.com/alexstrehl/puretd",
+  "note": "Upstream rewrote its history on 2026-12-02; these commits are no longer on GitHub. Snapshot taken from a clone made before the rewrite.",
+  "source_commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+  "files": {
+    "puretd/LICENSE": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "LICENSE",
+      "sha256": "bac38887067763ecf1a70ddb332634c459a56bff00584a560348b72cccbd3b37"
+    },
+    "puretd/backgammon_engine.py": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "backgammon_engine.py",
+      "sha256": "0ddb10b7bc9854f9c2c1de04722a795b8c6b772de5d084dfe96220707a055419"
+    },
+    "puretd/best_models/cubeful_money_512_512_256.pt": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "best_models/cubeful_money_512_512_256.pt",
+      "sha256": "261e07f5db82f9d892817141e155a020ffb2dcc7a99ba63cf6040f5bc4e32725"
+    },
+    "puretd/best_models/cubeless_prob5_512_512_256_256.pt": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "best_models/cubeless_prob5_512_512_256_256.pt",
+      "sha256": "20a93c9f97776ae8dca901455a83056714f758ff95ce39d9679bba76a7629274"
+    },
+    "puretd/c_engine/bg_engine.c": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "c_engine/bg_engine.c",
+      "sha256": "c3eef8073b588e43a6de8c8e92366387e55c5bbc8f45ea0ccdf7846a0a837e0f"
+    },
+    "puretd/c_engine/bg_engine.h": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "c_engine/bg_engine.h",
+      "sha256": "ceefd596a5aeac86ab5f2cde2dcbd88ec8c6962fc376050b9c37111745769070"
+    },
+    "puretd/c_engine/bg_fast.py": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "c_engine/bg_fast.py",
+      "sha256": "0afd1c995def6f92623532ba166fc5b2d832a5bc31e0719183afb73d4a1eff70"
+    },
+    "puretd/c_inference/nn_eval.c": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "c_inference/nn_eval.c",
+      "sha256": "61ab9476f9c6ddb42e6233d39a9ed51222862f496d085d5b93bd5bb2ac0edc76"
+    },
+    "puretd/c_inference/nn_eval.h": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "c_inference/nn_eval.h",
+      "sha256": "160984e80943e3fd344096fa8de5af186be51f6983fb06bca08048ef85295b44"
+    },
+    "puretd/encoding.py": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "encoding.py",
+      "sha256": "4b61838fec6caaf74269400b9061600a5640df87570aed471128dd94ba807237"
+    },
+    "puretd/export_weights.py": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "export_weights.py",
+      "sha256": "bb87e4714d2664863ddd9dbdeafceae65ca0eee76994c2e10449b7a786e82699"
+    },
+    "puretd/model.py": {
+      "commit": "7184e2fe6016c553693d0d1f9bf7a6e1de8c14cb",
+      "upstream_path": "model.py",
+      "sha256": "782fa96df5f1e2907d94c1405c8a1b7410004e9891b69420c955fccfdb075922"
+    },
+    "puretd-weights/c373141/best_models/cubeless_prob5_512_512_256_256.pt": {
+      "commit": "c373141ca2797586170baced058617f9d5642f5f",
+      "upstream_path": "best_models/cubeless_prob5_512_512_256_256.pt",
+      "sha256": "fb039a8296ca2b2c7ca54004b78fb6bb0ef7e0acc6e80072f55859c2f04a7ec9"
+    },
+    "puretd-weights/c373141/best_models/experimental/cubeless_prob5_768_768_256_256_256.pt": {
+      "commit": "c373141ca2797586170baced058617f9d5642f5f",
+      "upstream_path": "best_models/experimental/cubeless_prob5_768_768_256_256_256.pt",
+      "sha256": "5a1f9b70208256d18ed5417b943fecf7eaf534751e6804c847de38dfd1e79300"
+    },
+    "puretd-weights/ea604e7/best_models/cubeless_prob5_512_512_256_256.pt": {
+      "commit": "ea604e764878256fccda224dbee32304611d312a",
+      "upstream_path": "best_models/cubeless_prob5_512_512_256_256.pt",
+      "sha256": "fbb8a9b89efc83b4cd0eb6381d9c57141a5b0334890ecce917774ebe35dcce7f"
+    },
+    "puretd-weights/ea604e7/best_models/experimental/cubeless_prob5_768_768_256_256_256.pt": {
+      "commit": "ea604e764878256fccda224dbee32304611d312a",
+      "upstream_path": "best_models/experimental/cubeless_prob5_768_768_256_256_256.pt",
+      "sha256": "a73a3b11782e6fa8a37636030bafafe44c50c82355db2167f34f8449b6f44bec"
+    }
+  }
+}
