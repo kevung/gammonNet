@@ -10,6 +10,9 @@ Les poids du modèle de référence vivent déjà dans l'historique de
 (`WEIGHTS_COMMIT`), postérieur à l'épingle des sources de `tools/fetch_vendor.py`. Les recopier
 ici ferait deux copies dont une finirait par mentir sur sa provenance.
 
+Depuis la réécriture de l'historique amont (2026-12-02), ces commits ne sont plus sur GitHub :
+un clone neuf les reçoit du bundle archivé (`THIRD-PARTY.md`, section `puretd`).
+
 Ce qui atterrit ici est **produit** : un `.bin` exporté par `export_weights.py`, ou un modèle
 entraîné par nos soins (phase 4, conditionnelle).
 

@@ -29,6 +29,22 @@ exact qui l'a produite.
 |---|---|---|---|---|
 | [`puretd`](https://github.com/alexstrehl/puretd) | Alexander Strehl | MIT — vérifiée par lecture du fichier `LICENSE` (« Copyright (c) 2026 alexstrehl » à `7184e2f`, « Copyright (c) 2026 Alex Strehl » à `c373141`, avec l'exception GPL-3.0-or-later de `benchpool.patch`, qui n'est ni utilisé ni copié ; relue à `9c9e513` le 2026-11-26 : s'y ajoutent deux fichiers de banc Open Sage sous MPL-2.0 et du code BSD-3-Clause dans `c_api/puretd.c` et `cuda_graph_step.py`, aucun utilisé ni copié), pas par confiance dans le nom du dépôt | `7184e2f` (sources), `c373141` (poids) | **`c_engine/bg_engine.c`, compilé dans `build/libgammonnet.so`** — le moteur de règles, derrière notre `src/gn_rules.h`. Également : les poids `cubeless_prob5_768_768_256_256_256.pt` et `cubeless_prob5_512_512_256_256.pt` (commit `c373141`) comme référence de mesure. À terme dans l'artefact distribué : les poids, et le moteur d'inférence C (`c_inference/nn_eval.c`) |
 
+> **L'amont a réécrit son historique le 2026-12-02.** Le dépôt `puretd` a été recréé (28
+> commits, nouveaux identifiants) : `7184e2f` (sources), `c373141` (poids publiés) et `ea604e7`
+> (candidat de #39) n'y existent plus, et les poids `c373141` (md5 `9ecbc3ee`, `84b2293e`) n'y
+> sont plus du tout. La licence reste MIT (relue au nouveau `8761df7` le 2026-12-04). Ces
+> commits sont conservés dans un **bundle git archivé avant la réécriture**,
+> `puretd-pins-2026-12-04.bundle` (SHA-256 `61ed6529…2779`, 122 Mo), que
+> `tools/fetch_vendor.py` lit par `--bundle` ou `GAMMONNET_PURETD_BUNDLE` quand un clone neuf
+> ne trouve pas l'épingle. Les épingles y sont écrites en identifiants complets : git vérifie
+> chaque objet contre son identifiant, l'arbre obtenu est donc exactement l'arbre épinglé, quel
+> que soit le fichier d'où il vient.
+>
+> **Ce bundle n'est pas publié, et ne doit pas l'être.** Il porte l'historique complet, y
+> compris ce que l'auteur a retiré « to avoid potential license conflicts » (son implémentation
+> de Janowski, ses tables de bearoff) : le republier irait contre ce retrait. Il se transmet de
+> machine à machine, hors de ce dépôt.
+
 > **`bg_engine.c` est déjà lié dans notre bibliothèque native.** Dès que celle-ci sera
 > distribuée — et un module WebAssembly servi à un navigateur **est** une distribution — la
 > notice MIT d'Alexander Strehl devra accompagner l'artefact, et pas seulement ce fichier.
