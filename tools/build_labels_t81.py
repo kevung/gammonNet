@@ -22,14 +22,27 @@ les entrées que les têtes liront.
   backup (`gn_search_probs_by_roll`). C'est l'auxiliaire que B ajoute, et son
   absence dans B0 est exactement ce que l'ablation mesure.
 - `e_centred`, `e_owned`, `e_opponent` : l'équité cubeful par rollout dans les
-  trois états, en unités du videau initial, avec leurs erreurs standard. Ce
-  sont les **cibles**.
+  trois états, en unités du videau initial, avec leurs erreurs standard, **le
+  joueur au trait ne doublant pas à ce tour** (`cube_defer_first`). Ce sont
+  les **cibles** : `e_centred` et `e_owned` sont les `ND` des deux décisions,
+  `2 × e_opponent` leur `DT`, `DP = 1`.
 - `equity_cubeless` : l'équité money sans videau, pour situer.
 
 Le rollout porte un videau **vivant** — décisions internes exactes dans le
-domaine de la table, modèle ajouté ailleurs — et `cube_defer_first` n'est PAS
-actif : on veut la valeur d'une position dont le joueur au trait a encore son
-option, pas celle d'une branche d'arbitrage.
+domaine de la table, modèle ajouté ailleurs — et `cube_defer_first` est
+**actif**, comme dans les branches d'arbitrage de T39 et comme la convention
+« roll » de T80 et de l'issue #42.
+
+**Pourquoi, et la correction du 2026-12-05.** Sans `defer_first`, la décision
+de videau du joueur au trait, À LA RACINE, était prise par la politique du
+rollout, c'est-à-dire par Janowski aux `x` de T34. L'étiquette centrée valait
+alors ND ou DT selon ce que Janowski décidait : la réponse du modèle classique
+entrait dans la cible à l'endroit même où T81 la met à l'épreuve, et `ND` ne
+s'en déduisait plus. Les étiquettes produites avant cette date (jamais
+rapatriées, jamais employées) suivaient l'ancienne convention ; le champ
+`convention` des nouvelles le dit. Au-delà de la racine, le videau des plis
+suivants reste joué par le modèle classique : c'est le biais d'horizon de
+T39, nommé, partagé par toutes les colonnes.
 
 ## Ce que ce programme ne fait pas
 
@@ -121,6 +134,7 @@ def label_one(network, prune, position, ply, prune_k, trials, truncate,
         "probs": probs,
         "volatility": variance ** 0.5,
         "equity_cubeless": mean,
+        "convention": "defer_first",
     }
 
     for name, owner, scale in STATES:
@@ -129,6 +143,7 @@ def label_one(network, prune, position, ply, prune_k, trials, truncate,
         rollout_config = RolloutConfig(
             trials=trials, truncate=truncate, seed=seed, policy=policy,
             use_cube=True, cube_owner=int(owner), cube_x=x3, jacoby=True,
+            cube_defer_first=True,
         )
         result = rollout(network, position, rollout_config)
         row[f"e_{name}"] = scale * result.equity
@@ -220,7 +235,7 @@ def main() -> int:
     parser.add_argument("--trials", type=int, default=1296)
     parser.add_argument("--truncate", type=int, default=11)
     parser.add_argument("--seed", type=int, default=BASE_SEED)
-    parser.add_argument("--out", default=str(ROOT / "build" / "t81-cubeful"))
+    parser.add_argument("--out", default=str(ROOT / "build" / "t81-nd"))
     args = parser.parse_args()
 
     count = args.pilot or args.count
@@ -265,6 +280,7 @@ def main() -> int:
             "prune_k": args.prune_k, "stride": args.stride,
             "trials": args.trials, "truncate": args.truncate,
             "seed": args.seed, "pilot": bool(args.pilot),
+            "convention": "defer_first",
             "efficiencies": list(measured_efficiencies()),
         },
         "labels": total,
