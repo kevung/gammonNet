@@ -197,3 +197,30 @@ def test_doubled_link_matches_the_anchors():
             if s.money:
                 taken = 2.0 * taken
             assert alpha * y_d + beta == pytest.approx(head.normalise(s, taken), abs=1e-12)
+
+
+def test_verdict_applies_the_written_criterion():
+    """Le verdict : ÷10 sur les moyennes, seuil de pire cas, et une perte de
+    Janowski au bruit flottant près ne compte pas comme une perte."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "verdict", Path(__file__).resolve().parent.parent / "tools" / "race_cube_head_verdict.py")
+    verdict = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verdict)
+
+    def decision(jd, hd, worst, jt=0.0, ht=0.0):
+        return {"state": {"away_on_roll": 3, "away_opponent": 5, "cube": 1, "owner": "CENTRED"},
+                "doubler": {"contested": {"mean_loss": jd}},
+                "taker": {"mean_loss": jt},
+                "head": {"doubler": {"contested": {"mean_loss": hd}, "all": {"worst_loss": worst}},
+                         "taker": {"mean_loss": ht, "worst_loss": 0.0}}}
+
+    def report(*decisions, score="3:5"):
+        return {"scores": {score: {"decisions": list(decisions)}}}
+
+    assert verdict.judge(report(decision(1e-3, 1e-5, 0.005)), {"3:5"})[0]
+    assert not verdict.judge(report(decision(1e-3, 2e-4, 0.005)), {"3:5"})[0]
+    assert not verdict.judge(report(decision(1e-3, 1e-5, 0.011)), {"3:5"})[0]
+    assert verdict.judge(report(decision(5e-18, 1e-7, 0.001)), {"3:5"})[0]
+    assert verdict.judge(report(decision(1e-3, 1e-5, 0.011)), {"4:6"})[0]   # entraîné : lu, non compté
+    assert verdict.judge(report(decision(1e-3, 1e-5, 0.049), score="money"), set())[0]
