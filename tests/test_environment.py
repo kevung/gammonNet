@@ -18,9 +18,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "third_party" / "puretd"
-# #34 -- the network of record is not in the pinned tree: `tools/export_model.py`
-# reads it out of the upstream weights commit (md5-checked) into build/weights/.
-MODEL = ROOT / "build" / "weights" / "cubeless_prob5_768_768_256_256_256.pt"
+# #34 -- the network of record is not in the pinned tree. Since 8bd8c20 its
+# upstream weights commit is vendored under third_party/puretd-weights/ and
+# `tools/export_model.py` reads it there (md5-checked): build/weights/ is gone.
+sys.path.insert(0, str(ROOT / "tools"))
+from export_model import DEFAULT_MODEL, WEIGHTS, WEIGHTS_COMMIT  # noqa: E402
+
+MODEL = WEIGHTS / WEIGHTS_COMMIT / "best_models" / DEFAULT_MODEL
 
 pytestmark = pytest.mark.skipif(
     not REFERENCE.is_dir(),
