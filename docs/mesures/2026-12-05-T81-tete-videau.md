@@ -84,7 +84,13 @@ s'accordent, leur coût est le même pour tous.
      importer.
 
   Une décision n'a de **verdict** que si les deux colonnes sont résolues aux quatre coins
-  (±1,96 se) **et** s'accordent. Les lignes de T39 déjà arbitrées sont reprises telles quelles.
+  (±1,96 se) **et** s'accordent. Pour les lignes de T39 déjà arbitrées, **notre colonne** est reprise telle quelle,
+  aux mêmes graines.
+
+  **Amendement du 2026-12-05, avant tout entraînement et toute mesure.** La colonne gnubg de T39
+  roulait la mauvaise position une fois sur deux (`2026-12-05-T39-colonne-gnubg-defaut.md`). Elle
+  est donc **refaite** avec le script corrigé, sur toutes les décisions arbitrées, et elle n'est
+  jamais reprise de T39.
 
 **Le taux d'erreur arbitré** d'un décideur est le nombre de décisions à verdict où son action
 s'écarte du verdict **à coût non nul**. Une paire « trop bon » / « double, passe » à équité égale

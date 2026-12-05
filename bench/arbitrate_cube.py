@@ -120,8 +120,16 @@ def gnubg_rollout_branches(position_id: str, owner: CubeOwner, trials: int,
     """Les CF des deux branches, par un seul processus gnubg.
 
     Branche nd : videau 1, centré ou possédé par le joueur au trait — nommé
-    `arbiter` plutôt que le nom de login que gnubg donne au joueur 1, et
-    `set turn` purge aussi les dés que `new game` a lancés. Branche dt : videau 2 possédé par l'adversaire (`gnubg`). Même
+    `arbiter` plutôt que le nom de login que gnubg donne au joueur 1.
+
+    **L'ordre compte** (corrigé le 2026-12-05,
+    `docs/mesures/2026-12-05-T39-colonne-gnubg-defaut.md`). `new game` tire
+    une ouverture non semée, et `set board` lit l'identifiant du point de vue
+    du joueur AU TRAIT. Avant, `set board` venait avant `set turn arbiter` :
+    une fois sur deux, gnubg avait gagné l'ouverture, et la branche nd roulait
+    la position miroir ; l'autre fois, les dés d'ouverture d'arbiter restaient
+    posés. On force donc un vrai changement de tour, ce qui purge les dés, et on
+    ne charge la position qu'ensuite. Branche dt : videau 2 possédé par l'adversaire (`gnubg`). Même
     graine : leurs dés quasi aléatoires s'apparient entre les branches.
     """
     nd_cube = ("set cube centre" if owner == CubeOwner.CENTRED
@@ -137,13 +145,15 @@ def gnubg_rollout_branches(position_id: str, owner: CubeOwner, trials: int,
         "set rollout chequerplay plies 0",
         "set rollout cubedecision plies 0",
         f"set rollout seed {seed}",
-        f"set board {position_id}",
+        "set turn gnubg",
         "set turn arbiter",
+        f"set board {position_id}",
         "set cube value 1",
         nd_cube,
         "rollout",
-        f"set board {position_id}",
+        "set turn gnubg",
         "set turn arbiter",
+        f"set board {position_id}",
         "set cube value 2",
         "set cube owner gnubg",
         "rollout",
