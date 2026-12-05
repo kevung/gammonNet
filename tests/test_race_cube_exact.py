@@ -137,3 +137,63 @@ def test_money_reproduces_the_gnubg_two_sided_table():
         assert abs(exact.roll[centred][x, y] - stored.centered) < 5 * quantum
         assert abs(exact.roll[opponent][x, y] - stored.opponent_owns) < 5 * quantum
     table.close()
+
+
+# ── La tête de course au score (issue #42) ──────────────────────────
+
+def test_money_context_is_the_stake_itself():
+    from gammonnet import race_cube_head as head
+    for s in rc.money_states():
+        ctx = head.context(s)
+        assert list(ctx[:6]) == [2, -2, 4, -4, 8, -8]
+
+
+def test_normalisation_is_an_affine_bijection_and_flips_with_the_side():
+    """`y` change de signe quand on change de camp : c'est ce qui fait de la
+    valeur normalisée une fonction du seul contexte."""
+    from gammonnet import race_cube_head as head
+    for s in rc.match_states(3, 5):
+        for v in (0.1, 0.37, 0.8):
+            y = head.normalise(s, v)
+            assert head.denormalise(s, y) == pytest.approx(v, abs=1e-12)
+            assert head.normalise(s.mirrored(), 1.0 - v) == pytest.approx(-y, abs=1e-12)
+
+
+def test_dead_cube_reads_in_the_context():
+    from gammonnet import race_cube_head as head
+    for s in rc.match_states(3, 5):
+        dead = s.cube >= max(s.away_on_roll, s.away_opponent)
+        flat = np.allclose(head.context(s)[:6], [1, -1, 1, -1, 1, -1])
+        assert dead == flat
+
+
+def test_head_weights_round_trip(tmp_path):
+    from gammonnet import race_cube_head as head
+    rng = np.random.default_rng(0)
+    trunk = [(rng.normal(size=(10, 8)), rng.normal(size=8)),
+             (rng.normal(size=(8, 4)), rng.normal(size=4))]
+    layers = [(rng.normal(size=(4 + head.CONTEXT, 6)), rng.normal(size=6)),
+              (rng.normal(size=(6, 1)), rng.normal(size=1))]
+    net = head.RaceCubeHead(rng.normal(size=(7, 3)), trunk, layers)
+    path = tmp_path / "h.bin"
+    net.save(path)
+    back = head.RaceCubeHead.load(path)
+    a, b = rng.normal(size=(5, 5)), rng.normal(size=(5, 5))
+    ctx = head.context(rc.money_states()[0])
+    np.testing.assert_array_equal(net.value(net.bottleneck(a, b), ctx),
+                                  back.value(back.bottleneck(a, b), ctx))
+
+
+def test_doubled_link_matches_the_anchors():
+    """Le lien affine `y_s = α y_d + β` de l'entraînement redonne la MWC."""
+    from gammonnet import race_cube_head as head
+    for s in rc.match_states(3, 5) + rc.money_states():
+        if not s.can_double:
+            continue
+        d = s.doubled()
+        alpha, beta = head.doubled_link(s)
+        for y_d in (-0.5, 0.0, 0.7):
+            taken = head.denormalise(d, y_d)
+            if s.money:
+                taken = 2.0 * taken
+            assert alpha * y_d + beta == pytest.approx(head.normalise(s, taken), abs=1e-12)
