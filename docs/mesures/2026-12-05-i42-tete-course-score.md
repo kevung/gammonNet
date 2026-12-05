@@ -172,3 +172,44 @@ avec des pires cas bien plus lourds. Il est deux ordres de grandeur derrière la
 Pourquoi, ce n'est pas mesuré. **Hypothèse** : un réseau cubeful appris par TD sur des parties
 complètes voit rarement ces fins de course. Ce chiffre ne dit rien de son videau en contact. Il dit seulement qu'en fin de course,
 sa reprise ne remplacerait pas une ancre exacte.
+
+---
+
+## Le branchement, exploratoire — 2026-12-05
+
+**Ce qui est branché.** `python/gammonnet/race_cube_player.py` définit `RaceHeadCubePlayer`,
+une extension de `GammonNetCubePlayer` qui ne le modifie pas. Dans le domaine de la tête, les
+deux questions de videau passent par elle. Ce domaine réunit quatre conditions :
+- c'est un match ;
+- chaque camp a au plus 6 pions, tous dans son jan ;
+- les deux joueurs sont à au plus 7 points ;
+- l'état du videau a été parcouru par la DP.
+
+Partout ailleurs, le moteur d'avant répond, inchangé. En money, la table bilatérale exacte du
+moteur garde la main, puisqu'elle est exacte là où la tête ne l'est pas.
+
+**Ce qui n'est pas touché** : le joueur de production, le C, l'artefact WebAssembly et le
+service. Aucun module de production n'importe le joueur exploratoire, et
+`tests/test_race_cube_player.py` le vérifie. Le même fichier vérifie trois autres choses :
+- dans son domaine, le joueur rend exactement les décisions que la colonne « tête » du banc a
+  jugées, quelle que soit la couleur au trait ;
+- hors de son domaine, il rend celles du moteur ;
+- une tête dont l'empreinte diffère de sa provenance est refusée.
+
+**Exposition, mesurée.** 1 000 paires dupliquées de matchs en 5 points, la tête contre le
+moteur, joueurs de pions 0-ply :
+- la tête a répondu à **415 des 61 350 questions de videau, soit 0,68 %**, ou 0,21 décision
+  par match ;
+- l'écart de score cumulé est de −4 matchs sur 1 000 paires, ce qui est du bruit et ne se lit
+  pas.
+
+**Ce qu'un tête-à-tête pourrait montrer — hypothèse, non mesurée.**
+1. Sur le domaine, la tête retire de l'ordre de 10⁻³ MWC par décision contestée. Ce chiffre
+   vient de la mesure exhaustive ci-dessus ; la distribution des positions réellement
+   rencontrées n'est pas uniforme.
+2. Avec 0,21 décision par match, le gain attendu serait de l'ordre de 10⁻⁴ MWC par match.
+3. Pour le sortir du bruit d'un tête-à-tête apparié, il faudrait de l'ordre de 10⁷ paires.
+
+**Un tête-à-tête n'est donc pas l'instrument de cette tête.** Son juge reste la table exacte,
+qui a rendu son verdict. Le tête-à-tête deviendra le bon instrument quand une tête couvrira la
+course entière, puis le contact (T81–T82) : c'est là que se jouent les décisions de videau.
