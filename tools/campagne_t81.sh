@@ -37,4 +37,6 @@ $PY bench/judge_t81.py arbitrate --heads build/t81-heads/*.npz --workers 16 >> "
   || { say "⚠ arbitrage : échec"; exit 1; }
 say "verdict"
 $PY bench/judge_t81.py verdict --heads build/t81-heads/*.npz >> "$LOG" 2>&1
+say "T39 réévalué : colonne gnubg refaite"
+$PY bench/rearbitrate_t39_gnubg.py --workers 16 >> "$LOG" 2>&1 || say "⚠ T39 réévalué : échec"
 say "═══ T81 — fin ═══"
