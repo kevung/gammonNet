@@ -152,6 +152,10 @@ def main() -> int:
     parser.add_argument("--decision-lr", type=float, default=3e-4)
     parser.add_argument("--margin", type=float, default=0.002)
     parser.add_argument("--anchor", type=float, default=1.0)
+    parser.add_argument("--mine-rounds", type=int, default=0,
+                        help="tours de fouille des décisions mal tranchées, après l'étage de décision")
+    parser.add_argument("--mine-steps", type=int, default=6000)
+    parser.add_argument("--mine-keep", type=int, default=200000)
     parser.add_argument("--seed", type=int, default=20261205)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--report", type=int, default=1000)
@@ -194,13 +198,56 @@ def main() -> int:
     every = torch.arange(blocks_total, device=device)
     started = time.time()
 
-    def run(stage, steps, lr, decision):
+    def margins(z, b, i, j):
+        """Marges du doubleur et du preneur, prédites et exactes, échelle de `b`."""
+        d = link[b]
+        pred = model.value(z, C[b])
+        pred_dt = alpha[b] * model.value(z, C[d]) + beta[b]
+        exact = Y[b, i, j]
+        exact_dt = alpha[b] * Y[d, i, j] + beta[b]
+        return (pred - torch.clamp(pred_dt, max=1.0), exact - torch.clamp(exact_dt, max=1.0),
+                pred_dt - 1.0, exact_dt - 1.0)
+
+    def scan(keep):
+        """Toutes les décisions d'entraînement : celles que la tête tranche du
+        mauvais côté, rangées par ce que l'erreur coûte. On garde les `keep` pires."""
+        grid_i, grid_j = torch.meshgrid(torch.arange(1, n, device=device),
+                                        torch.arange(1, n, device=device), indexing="ij")
+        grid_i, grid_j = grid_i.reshape(-1), grid_j.reshape(-1)
+        found_cost, found_b, found_k = [], [], []
+        with torch.no_grad():
+            z_all = torch.cat([model.bottleneck(grid_i[k:k + 65536], grid_j[k:k + 65536])
+                               for k in range(0, len(grid_i), 65536)])
+            for b0 in doublers.tolist():
+                for k in range(0, len(grid_i), 262144):
+                    i, j = grid_i[k:k + 262144], grid_j[k:k + 262144]
+                    b = torch.full_like(i, b0)
+                    pm, em, pt, et = margins(z_all[k:k + 262144], b, i, j)
+                    cost = (em.abs() * (torch.sign(pm) != torch.sign(em))
+                            + et.abs() * (torch.sign(pt) != torch.sign(et)))
+                    hit = torch.nonzero(cost > 0)[:, 0]
+                    found_cost.append(cost[hit])
+                    found_b.append(b[hit])
+                    found_k.append(hit + k)
+        cost = torch.cat(found_cost)
+        order = torch.argsort(cost, descending=True)[:keep]
+        k = torch.cat(found_k)[order]
+        return (torch.cat(found_b)[order], grid_i[k], grid_j[k],
+                int(len(cost)), float(cost.sum()))
+
+    def run(stage, steps, lr, decision, mined=None):
         opt = torch.optim.AdamW(model.parameters(), lr=lr)
         sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps,
                                                     pct_start=0.05)
         acc = np.zeros(3)
         for step in range(1, steps + 1):
             b, i, j = sample(doublers if decision else every)
+            if mined is not None:
+                half = b.shape[0] // 2
+                pick = torch.randint(len(mined[0]), (half,), device=device)
+                b, i, j = (torch.cat([mined[0][pick], b[half:]]),
+                           torch.cat([mined[1][pick], i[half:]]),
+                           torch.cat([mined[2][pick], j[half:]]))
             z = model.bottleneck(i, j)
             pred = model.value(z, C[b])
             exact = Y[b, i, j]
@@ -235,6 +282,15 @@ def main() -> int:
     run("régression", args.steps, args.lr, False)
     if args.decision_steps:
         run("décision", args.decision_steps, args.decision_lr, True)
+    for round_ in range(1, args.mine_rounds + 1):
+        mb, mi, mj, wrong, total = scan(args.mine_keep)
+        print(f"  fouille {round_} : {wrong} décisions du mauvais côté, coût total "
+              f"{total:.3f} (échelle normalisée), {len(mb)} gardées", flush=True)
+        run(f"fouille {round_}", args.mine_steps, args.decision_lr, True, (mb, mi, mj))
+    if args.mine_rounds:
+        _, _, _, wrong, total = scan(1)
+        print(f"  après fouille : {wrong} décisions du mauvais côté, coût total {total:.3f}",
+              flush=True)
 
     net = model.export()
     net.save(args.out)
