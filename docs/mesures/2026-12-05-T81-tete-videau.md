@@ -96,6 +96,24 @@ s'accordent, leur coût est le même pour tous.
 s'écarte du verdict **à coût non nul**. Une paire « trop bon » / « double, passe » à équité égale
 n'est pas une erreur. On ne présente jamais une colonne seule.
 
+**Amendement du 2026-12-05, avant tout entraînement et toute mesure : le corpus.** La moitié
+contact du corpus de T39 a été tirée par auto-jeu de `cubeless_prob5_512_512_256_128`. C'était
+alors le réseau par défaut, épinglé à l'amont `b2750df`. Ce commit n'existe plus, l'amont ayant
+réécrit son historique le 2026-12-02, et le poids n'a jamais été versionné ici. **Cette moitié ne
+se reconstruit donc pas.**
+
+Le juge garde la même recette :
+- 2 000 positions de contact par auto-jeu, graine 20260807 ;
+- 1 000 positions de bearoff, graine 20260808, qui se reconstruisent à l'identique.
+
+L'auto-jeu y est généré par le réseau par défaut d'aujourd'hui, qui est aussi le tronc gelé des
+têtes. Sur les 394 décisions disputées de T39, 75 se retrouvent dans ce corpus.
+
+« Mêmes graines » vaut pour la recette, pas pour les positions de contact. Le corpus reste fixe et
+indépendant des étiquettes, qui viennent d'un autre auto-jeu (graine 20260903). La réévaluation de
+T39 lui-même, sur ses 394 identifiants de position, se fait à part
+(`2026-12-05-T39-colonne-gnubg-defaut.md`).
+
 ## Le critère, et la porte de sortie
 
 1. **B améliore la voie classique** si son taux d'erreur arbitré est plus bas, et si l'écart
