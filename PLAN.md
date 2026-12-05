@@ -1426,6 +1426,20 @@ coefficient**. La suite passe par une tête distillée de cette table au score (
 la mesure telle quelle du videau cubeful de PureTD en money, puis T81–T82. Le `x` de T34 reste
 en service, inchangé, tant qu'une tête n'a pas été mesurée meilleure.
 
+**Rendu le même jour, sur ce domaine** :
+- **La tête distillée remplit son critère écrit d'avance.** Elle est entraînée sans voir {3,5}
+  ni {4,6}. Sur ces scores, elle divise la perte moyenne de Janowski par 42 à 586, avec un pire
+  cas sous 0,01 de MWC. En money, elle la divise par 111 à 707, avec un pire cas sous 0,05. Le
+  résultat tient sur deux graines.
+- **Son coût** : 73 728 MACs de tronc et 25 984 de tête par état.
+- **Le videau de PureTD, mesuré tel quel, fait moins bien que Janowski** pour le doubleur en
+  money sur ce domaine.
+
+Détail dans
+[`docs/mesures/2026-12-05-i42-tete-course-score.md`](docs/mesures/2026-12-05-i42-tete-course-score.md).
+Ce n'est qu'une ancre : ≤ 6 pions, sans gammon, sans tête-à-tête. Le `x` de T34 reste en
+service hors de ce domaine.
+
 ## T76 — La moitié XG de l'objectif, par voie indirecte
 
 > **La ligne P7.** T35 a rendu « équivalent à gnubg » ; « et à eXtreme Gammon » n'a jamais été

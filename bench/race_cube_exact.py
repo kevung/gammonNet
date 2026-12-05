@@ -57,6 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 
 from gammonnet import race_cube_exact as rc  # noqa: E402
+from gammonnet import race_cube_head as race_head  # noqa: E402
 from gammonnet.cube import (CubeAction, CubeInputs, CubeOwner, decide,  # noqa: E402
                             value as cube_value, verdict)
 from gammonnet.cubeful import measured_efficiency  # noqa: E402
@@ -179,7 +180,86 @@ def summarise(mask, agree, loss):
             "above_0.01": int((l > 0.01).sum())}
 
 
-def measure_state(sides, exact, state, efficiency, workers, pip_bin):
+def head_column(net, bottleneck, state, nd, dt, dp, exact_action):
+    """La tête apprise, jugée par la même règle §4 sur ses propres valeurs.
+    Ni Janowski ni `x` : ND est sa sortie à l'état courant, DT sa sortie à
+    l'état doublé ramenée à l'échelle de la décision, DP est exact."""
+    doubled = state.doubled()
+    nd_h = race_head.denormalise(state, net.value(bottleneck, race_head.context(state)))
+    dt_h = race_head.denormalise(doubled, net.value(bottleneck, race_head.context(doubled)))
+    if state.money:
+        dt_h = 2.0 * dt_h
+    return values_column(nd_h, dt_h, nd, dt, dp, exact_action)
+
+
+def puretd_values(sides):
+    """Le réseau cubeful money de PureTD (MIT, `third_party/puretd`), interrogé
+    à `is_cube_action = 0` : la valeur « sans doubler à ce tour », par unité de
+    videau, pour les trois possessions. La sémantique du drapeau a été MESURÉE
+    contre la DP exacte avant d'être employée (fiche de l'issue #42), pas
+    supposée. Sert de colonne de mesure ; rien n'en entre dans un artefact."""
+    import torch
+    from gammonnet import codec
+    sys.path.insert(0, str(ROOT / "third_party" / "puretd"))
+    from model import TDNetwork
+
+    net = TDNetwork.load(str(ROOT / "third_party" / "puretd" / "best_models"
+                             / "cubeful_money_512_512_256.pt"))
+    net.eval()
+    pip = sides.pip
+    xs, ys = np.nonzero((pip[:, None] > 0) & (pip[None, :] > 0))
+    base = np.array([codec.encode(rc.white_position(sides.all[x], sides.all[y]))
+                     for x, y in zip(xs, ys)], dtype=np.float32)
+    out = {}
+    for owner in (rc.CENTRED, rc.OWNED, rc.OPPONENT):
+        values = []
+        for k in range(0, len(base), 65536):
+            x = np.zeros((len(base[k:k + 65536]), 200), dtype=np.float32)
+            x[:, :196] = base[k:k + 65536]
+            x[:, 196 + owner] = 1.0
+            with torch.no_grad():
+                values.append(net(torch.from_numpy(x)).numpy().astype(np.float64))
+        out[owner] = np.concatenate(values)
+    return out
+
+
+def values_column(nd_h, dt_h, nd, dt, dp, exact_action):
+    """Une colonne jugée par la règle §4 sur ses propres ND et DT ; DP exact,
+    pertes lues dans la vérité."""
+    action = np.array([int(verdict(a, b, c)) for a, b, c in zip(nd_h, dt_h, dp)])
+    double_value = np.minimum(dt, dp)
+    best = np.maximum(nd, double_value)
+    doubles = np.isin(action, [int(a) for a in DOUBLES])
+    doubler_loss = best - np.where(doubles, double_value, nd)
+    agree = action == exact_action
+    contested = (exact_action != int(CubeAction.NO_DOUBLE)) | (action != int(CubeAction.NO_DOUBLE))
+    exact_doubles = np.isin(exact_action, [int(a) for a in DOUBLES])
+    takes = dt_h < dp
+    taker_loss = np.where(takes, dt, dp) - double_value
+    return {"doubler": {"all": summarise(np.ones_like(agree), agree, doubler_loss),
+                        "contested": summarise(contested, agree, doubler_loss)},
+            "taker": summarise(exact_doubles, takes == (dt < dp), taker_loss)}
+
+
+def head_bottleneck(net, sides):
+    """Le goulot de toutes les paires jouables, une fois pour toutes : le tronc
+    est aveugle au score, il ne dépend pas de l'état."""
+    from gammonnet.bearoff_net import side_features
+
+    if net.embedding.shape[0] != len(sides.all):
+        raise SystemExit(f"tête entraînée sur {net.embedding.shape[0]} camps, "
+                         f"ce domaine en a {len(sides.all)} : refusé")
+    inputs = np.concatenate([side_features(np.array(sides.all, dtype=np.int16)),
+                             net.embedding], axis=1).astype(np.float32)
+    pip = sides.pip
+    xs, ys = np.nonzero((pip[:, None] > 0) & (pip[None, :] > 0))
+    parts = [net.bottleneck(inputs[xs[k:k + 65536]], inputs[ys[k:k + 65536]])
+             for k in range(0, len(xs), 65536)]
+    return np.concatenate(parts)
+
+
+def measure_state(sides, exact, state, efficiency, workers, pip_bin,
+                  net=None, bottleneck=None, puretd=None):
     pip = sides.pip
     xs, ys = np.nonzero((pip[:, None] > 0) & (pip[None, :] > 0))
     wins = exact.win[xs, ys]
@@ -241,11 +321,17 @@ def measure_state(sides, exact, state, efficiency, workers, pip_bin):
         "doubler": {"all": summarise(np.ones_like(agree), agree, doubler_loss),
                     "contested": summarise(contested, agree, doubler_loss)},
         "taker": summarise(exact_doubles, taker_agree, taker_loss),
+        "taker_worst": float(taker_loss[exact_doubles].max()) if exact_doubles.any() else 0.0,
         "implied_x_taken": {
             "n": int(x_mask.sum()),
             "median": float(np.median(x_star)) if len(x_star) else None,
             "by_taker_pips": by_pips},
         "worst": worst,
+        "head": (head_column(net, bottleneck, state, nd, dt, dp, exact_action)
+                 if net is not None else None),
+        "puretd": (values_column(puretd[state.owner], 2.0 * puretd[rc.OPPONENT],
+                                 nd, dt, dp, exact_action)
+                   if puretd is not None and state.money else None),
     }
 
 
@@ -263,6 +349,10 @@ def main() -> int:
     parser.add_argument("--check-samples", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=20261205)
     parser.add_argument("--pip-bin", type=int, default=5)
+    parser.add_argument("--head", default="",
+                        help="tête de videau de course (issue #42) à juger à côté du modèle")
+    parser.add_argument("--puretd", action="store_true",
+                        help="colonne money : le réseau cubeful de PureTD, tel quel")
     parser.add_argument("--out", default="")
     args = parser.parse_args()
 
@@ -270,6 +360,9 @@ def main() -> int:
     started = time.time()
     sides = rc.Sides(args.chequers)
     _ = sides.successors
+    net = race_head.RaceCubeHead.load(args.head) if args.head else None
+    bottleneck = head_bottleneck(net, sides) if net is not None else None
+    puretd = puretd_values(sides) if args.puretd else None
     print(f"Issue #42 — videau exact de fin de course, ≤ {args.chequers} pions par camp")
     print(f"  {len(sides.all)} camps, {int(((sides.pip > 0).sum()) ** 2)} paires jouables, "
           f"table d'équité : {table_name()}")
@@ -307,7 +400,7 @@ def main() -> int:
 
         for state in decision_states(states):
             result = measure_state(sides, exact, state, efficiency, args.workers,
-                                   args.pip_bin)
+                                   args.pip_bin, net, bottleneck, puretd)
             block["decisions"].append(result)
             d = result["doubler"]["contested"]
             t = result["taker"]
@@ -320,6 +413,17 @@ def main() -> int:
                   f"{t.get('agreement', float('nan')) * 100:6.2f} %  perte moy. "
                   f"{t.get('mean_loss', float('nan')):.6f}  x* médian "
                   f"{result['implied_x_taken']['median']}", flush=True)
+            for column, title in (("head", "   tête"), ("puretd", "   PureTD")):
+                if result[column] is None:
+                    continue
+                hd = result[column]["doubler"]["contested"]
+                ht = result[column]["taker"]
+                print(f"  {title:<28} contesté {hd['n']:>7}  accord {hd['agreement'] * 100:6.2f} %  "
+                      f"perte moy. {hd['mean_loss']:.6f}  pire {hd['worst_loss']:.4f}   "
+                      f"prise : n {ht.get('n', 0):>6} accord "
+                      f"{ht.get('agreement', float('nan')) * 100:6.2f} %  perte moy. "
+                      f"{ht.get('mean_loss', float('nan')):.6f}  pire "
+                      f"{ht.get('worst_loss', float('nan')):.4f}", flush=True)
         report["scores"][text] = block
 
     report["seconds"] = time.time() - started
